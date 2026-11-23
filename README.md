@@ -59,4 +59,5 @@ Nakit hesaplara `apy` + `as_of` verirsen (ör. Midas USD %3) günlük tahakkuk i
 - Gün değişimi ₺ kolonu kur etkisini içerir (ABD hissesinde hisse + USDTRY birlikte); `GÜN` yüzdesi varlığın kendi kurundaki hareketidir.
 - Her çalıştırmada günün değeri `~/.local/share/kasa/snapshots.json`'a yazılır — holdings değişse bile gerçek tarihsel seri burada birikir.
 - Dar terminalde kolonlar önem sırasına göre gizlenir (30G → K/Z% → MİKTAR → K/Z₺ → GÜN₺).
+- Config iCloud Drive'daysa (`KASA_CONFIG`) ve macOS dosyayı bu Mac'ten boşalttıysa, kasa 10 sn bekleyip açıklamayla çıkar; klasörü Finder'da "Keep Downloaded" ile sabitle.
 - Toplam K/Z yalnızca maliyeti (`cost`/`cost_try`) girilmiş varlıkları kapsar.

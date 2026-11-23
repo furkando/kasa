@@ -222,8 +222,36 @@ func DefaultPath() string {
 	return filepath.Join(home, ".config", "kasa", "portfolio.yaml")
 }
 
+// readFile and loadTimeout are variables so tests can simulate a stuck read.
+var (
+	readFile    = os.ReadFile
+	loadTimeout = 10 * time.Second
+)
+
+// readWithTimeout gives up on a read that never returns, such as an iCloud
+// Drive file macOS has offloaded and cannot download. The blocked read is left
+// behind; the caller exits right after.
+func readWithTimeout(path string) ([]byte, error) {
+	type result struct {
+		b   []byte
+		err error
+	}
+	done := make(chan result, 1)
+	go func() {
+		b, err := readFile(path)
+		done <- result{b, err}
+	}()
+	select {
+	case r := <-done:
+		return r.b, r.err
+	case <-time.After(loadTimeout):
+		return nil, fmt.Errorf("%s %s içinde okunamadı — dosya iCloud Drive'da ve bu Mac'e indirilmemiş olabilir: "+
+			"Finder'da klasöre sağ tıklayıp \"Download Now\", kalıcı olması için \"Keep Downloaded\"", path, loadTimeout)
+	}
+}
+
 func Load(path string) (*Config, error) {
-	b, err := os.ReadFile(path)
+	b, err := readWithTimeout(path)
 	if err != nil {
 		return nil, err
 	}
